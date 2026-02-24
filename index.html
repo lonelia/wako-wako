@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>read me when you're ready</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root{--pastel-pink:#ffd1dc;--white:#fff;--black:#2d2d2d;--muted:#666;--accent:#ff85a2}
+        html,body{height:100%;margin:0;font-family:Inter, Georgia, serif;background:radial-gradient(circle at 10% 10%, rgba(255,255,255,0.6), transparent 20%),var(--pastel-pink);-webkit-font-smoothing:antialiased}
+        /* place card at top but centered horizontally */
+        .page {display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:32px;background:radial-gradient(1200px 600px at 10% 10%, rgba(255,255,255,0.45), transparent 10%), linear-gradient(180deg, rgba(255,230,240,0.6), rgba(255,245,250,0.6));}
+        .mailbox-container{width:100%;max-width:800px;background:linear-gradient(180deg,rgba(255,255,255,0.98),#fffafc);border-radius:12px;padding:28px;box-shadow:0 18px 40px rgba(0,0,0,0.12);backdrop-filter: blur(6px);}
+        .clue-text{font-style:italic;color:var(--muted);margin:0 0 12px 0;text-align:center}
+        .envelope{font-size:44px;display:block;margin:6px auto}
+        .lock-info{ text-align:center;color:var(--muted);margin-bottom:12px }
+        .field{display:flex;gap:10px;justify-content:center;align-items:center}
+        input[type=password]{padding:10px 12px;border-radius:10px;border:1px solid #eee;width:60%;font-size:1rem}
+        input[type=password]:focus{outline:none;box-shadow:0 6px 18px rgba(255,133,162,0.12);border-color:var(--accent)}
+        button{background:var(--black);color:#fff;border:none;padding:9px 14px;border-radius:10px;cursor:pointer}
+        button.ghost{background:none;color:var(--muted);font-size:.95rem}
+        .error{color:var(--accent);min-height:1.1em;text-align:center;margin-top:10px}
+
+        /* Letter area */
+        #letter-content{display:none;margin-top:6px}
+        .letter-header{font-weight:400;border-bottom:1px solid var(--pastel-pink);padding-bottom:10px;margin-bottom:12px;text-align:center}
+        .letter-text{white-space:pre-wrap;text-align:left;font-size:1.06rem;color:#222;margin:0 auto;max-width:760px;font-family:'Playfair Display', Georgia, serif;font-style:normal;line-height:1.7}
+
+        /* pagination controls */
+        .pager{display:flex;gap:12px;justify-content:center;margin-top:18px}
+        .pager button{padding:8px 12px;border-radius:8px}
+
+        @media (max-width:600px){.mailbox-container{padding:18px}input[type=password]{width:100%}.letter-text{font-size:1rem}}
+        /* prominent play button */
+        #musicToggleTop{font-weight:600;padding:12px 18px;border-radius:22px;box-shadow:0 12px 30px rgba(255,130,160,0.18);background:linear-gradient(90deg,#ff6fa3,#ffb0c9);transform-origin:center;transition:transform .14s ease,box-shadow .14s ease}
+        #musicToggleTop:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 40px rgba(255,130,160,0.22)}
+        @keyframes pulse {0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+        #musicToggleTop.pulse{animation:pulse 2s infinite ease-in-out}
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="mailbox-container" id="main-card" aria-live="polite">
+            <div id="lock-screen">
+                <p class="clue-text">the password is my favorite food, we always eat this together, chix &amp;?</p>
+                <div class="envelope" aria-hidden="true">✉️</div>
+                <p class="lock-info">This letter is locked.</p>
+
+                <div class="field">
+                    <label for="passwordInput" style="position:absolute;left:-9999px">Password</label>
+                    <input id="passwordInput" type="password" placeholder="Enter password...">
+                    <button id="unlockBtn" onclick="checkPassword()">Unlock</button>
+                </div>
+
+                <p id="errorMessage" class="error" aria-live="assertive"></p>
+            </div>
+
+            <div id="letter-content" aria-hidden="true">
+                <h2 class="letter-header">dear, wako-wako</h2>
+                <div id="letter-text" class="letter-text"></div>
+
+                <!-- single page view (no pagination) -->
+
+                <div style="text-align:center;margin-top:14px">
+                    <button class="ghost" id="closeBtn" onclick="location.reload()">Close Letter</button>
+                </div>
+
+                <!-- music handled by top-right Spotify embed panel -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Music toggle (top-right) -->
+    <button id="musicToggleTop" aria-expanded="false" title="Play while reading for more emotional depth xd" class="pulse" style="position:fixed;top:14px;right:14px;z-index:9999;color:#fff;border:none;cursor:pointer;font-size:1rem">&#9658;&nbsp;play while reading for more emotional depth xd</button>
+
+    <div id="musicPanel" style="position:fixed;top:60px;right:14px;z-index:9998;width:360px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.15);background:linear-gradient(180deg,rgba(255,255,255,0.98),#fff);padding:12px;display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Music</strong>
+            <a id="youtubePublishedLink" href="https://youtu.be/e3RkMMNxghs" target="_blank" rel="noopener" style="font-size:0.92rem;color:#ff4d7a;text-decoration:none;margin-left:12px">Open on YouTube ↗</a>
+        </div>
+        <div id="youtubeEmbedWrap" style="height:200px;overflow:hidden;border-radius:8px">
+            <iframe id="youtubePlayer" src="" width="100%" height="200" frameborder="0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        </div>
+    </div>
+
+    <script>
+                        // password (client-side demo only)
+                        const correctPassword = 'fries';
+
+                        const fullText = `you’ll probably cringe the hell out of this pero i just want to brain dump everything that i’m thinking right now so….\n\n
+                    Naging malambot ako sa’yo, na sa sobrang lambot ko hindi ko namalayan na ang tigas ko na sa sarili ko. Sinubukan kong baguhin yung mga bagay bagay, umaasa kasi ako na sa ganong paraan, maitatama pa lahat, masasalba pa, kaso habang tumatagal parang lalo lang lumulubog. Sa patong-patong na sakit, dismaya, tampo, na humahatak lang nang humahatak sa’tin palayo. Hindi kita sisisihin kung hindi mo na ‘ko gusto pang kilalanin, na baka makita mo pa lalo yung mga parte ko na hindi kaaya-aya, yung mga ugali kong habang tumatagal mas nakakasawa. Hindi ko rin naman kilala nang buo yung sarili ko, sinusubukan ko rin mahalin to gaya mo, maraming beses ko nang inayawan yung sarili ko, kaya tanggap ko lahat nang masasakit na salitang nabibitawan mo, kasi kung tutuusin mas masahol pa ‘ron yung mga ginagawa ko sa sarili ko. Tuwing binabalikan ko yung mga litrato, sa mga mata natin ako tumitingin, hindi ko alam kung sadyang tumatanda lang tayo o nawawala na talaga yung kislap sa mga mata natin? Napapaisip ako palagi kung paano mo ‘ko tignan, kung paano mo ‘ko gustong mahalin, kung anong nakikita mo ‘pag nakikita mo ‘ko, pero hindi ko ‘yon tinatamong kasi takot akong masaktan sa maririnig ko. Takot akong maipinta bilang isang taong hindi naman ako, masakit hindi dahil totoo, masakit kasi galing sa’yo. Nasabi ko sa’yo na sa tuwing nasasaktan tayo, may ligaments na napuputol sa puso natin, at sa mga oras na ‘to, hindi ko alam kung ilan na yung nawala, at kung ilan pa yung natitira sa loob nito, pero walang kaso kung mauubos ‘to dahil sayo, dahil sa’tin, kasi handa naman ako sa mga bagay na pinapasok ko— pinaninindigan ko hanggat kaya ko. Hindi ako mabuting tao, pero hindi ako papayag na maguhit na masamang tao dahil lang sa mga bagay na nagawa ko. Marami akong pagkukulang, sa pamilya ko, sa’yo, at lalong lalo na sa sarili ko. Hindi ko alam kung sinong dapat sisihin kung bakit ako naging ganito, nanay ko ba na sana hindi na lang lumayo para mabigyan ako nang magandang buhay, sa pag pili sa tatay ko? O tatay ko na malamang sa malamang s’yang punot-dulo ng paghahanap ko sa pagmamahal na siguradong hindi ko naman makukuha sa ibang tao? Pero siguro wala naman talagang ibang masisisi dito kung hindi ako, ako lang naman ang humahawak sa buhay at desisyon ko, kaya ang hirap lumaking mag-isa. Sobrang hirap lumaking mag-isa, na sa tuwing may katiting na atensyon, hinahanap na, ayaw nang tigilan, ayaw na maiwan, siguro nga kasalanan ko pero hindi ko naman pinili ‘to. Ang malungkot pa ‘ron, pakiramdam ko kahit kailan hindi na mapupunuan yung pangungulila sa buong pagkatao ko. Pero takot pa rin akong mag-isa, kahit pa gaano ko subukan maging matatag at matapang, takot akong maiwan. Pero sinusubukan ko nang kayanin, kasi kawawa lang ako kung hindi. Kaya humihingi ako nang tawad sa’yo, sa lahat ng sakit na dinulot ko, siguro nga totoong kasalanan ko lahat, pero hindi ko kasalanan kung bakit ako paulit-ulit na nasaktan na ikaw yung dahilan. Paulit-ulit kong sinubukan, at patuloy na sinusubukan, na dumadating na ‘ko sa punto na para bang binibigyan na lang kita paulit-ulit ng basbas para lang tapakan ako nang paulit-ulit. Totoo siguro ‘yon na, pag nagpakita ka nang kahinaan sa isang tao, malaki rin yung tyansang yun din yung gagamitin nilang panakit sa’yo. Pasensya na rin kung masyado akong maraming sinasabi, sobrang ingay kasi ng utak ko, na hindi ko na alam kung kanino o saan ko sasabihin. Pero sa kabila nang lahat, minahal kita nang sobra. Mahal kita kahit laging mainit ulo mo, mahal kita kahit maraming bagay yung nakakalimutan mo, mahal kita kahit bihira mong sabihin sakin na mahal mo rin ako, mahal kita kahit pakiramdam ko kinakahiya mo ‘ko sa mga kaibigan mo at sa ibang tao, mahal kita kahit pakiramdam ko hindi mo yun kayang ipagsigawan, mahal kita sa mga panahong masaya tayo, at mahal kita kahit may problema tayo, mahal mo rin kaya ako gaya ng pagmamahal ko sa’yo? Pero hindi mo na ‘yan kailangang sagutin, ayos na siguro akong hindi ko alam, kesa masaktan lang. Pasensya kung maraming punto sa kung ano mang meron satin na naging hindi ako kaaya-aya sa mga mata mo, kaya simula non, napadalas yung pagkokolorete ko sa mukha ko, hanggang ngayon kinekwestyon ko pa rin kung maganda nga ba talaga ako? o tama yung mga sinabi mo? kahit hindi ko iniisip, maraming araw yung bigla ko na lang maalala, kaya pakiramdam ko wala na ‘kong gana ayusin yung sarili ko sa mga panahong ‘yon. Marami akong inindang sakit, pero siguro tama lang yon sa taong kagaya ko. Pero umaasa pa rin ako, na pareho nating mahahanap ulit yung mga bagay na bubuhay ulit sa’tin, yung mga bagay na makakapag-paalala sa’tin na nabubuhay tayo para sa sarili natin at hindi para sa ibang tao. At sana sa mga panahong yun, hindi ko na sisisihin yung sarili ko sa bawat kamalasan at problemang  nangyari. Sana sa panahong ‘yon, wala nang bigat sa puso. Masaya ako na naging parte ako ng buhay mo, na kahit papaano nasamahan kita sa mga panahong pakiramdam mo ang bigat ng lahat, at maraming salamat na hinayaan mo ‘long samahan ka kahit na may pagkakataong gusto mo ‘kong itulak palayo dahil sa takot mong madamay ako. Sobrang bigat sa puso, na naiisip kong balik na naman sa dati, wala na naman akong bagay at oras na aabangan, wala na naman akong pagsusumbungan, malaking parte ka ng pagkatao ko, na sa sobrang laki parang hindi ko na alam paano ko ulit bubuuin. Bawat sulok, bawat bagay, bawat pagkain, bawat kana, lahat may memorya ka, kaya ba talaga? Na parang kabisado ko na yung ikaw, mula sa paglakad, pagkilos, pagsasalita, yung tunog ng motor mo, at lalong lalo na yung pag tulog mo. Gustong gusto ko nang bumalik sa kung ano tayo noon, kaso totoo nga sigurong hindi mo makikilala yung tao nang dalawang beses o higit pa sa katauhan niya mismo. Pero gusto kong bumalik sa noon, kahit hindi na maitama lahat, gusto ko lang ulit maramdaman yung pagmamahal na pinaramdam natin sa isa’t-isa. Naniniwala ako na puno pa rin ako nang pagmamahal, na kaya ko pa rin ibigay, natatakpan lang ng takot at galit. At ang paulit-ulit kong panalangin, na sana hindi ka makonsumo ng galit sa puso mo, na makita mo pa rin yung mabuti sa lahat ng tao. Sapat ka, hindi ako naghahangad nang mga bagay na materyal, ang hangad ko lang naman mula noon ay mahalin sa paraang malumanay, bukal, at may kasiguraduhan sa katayuan, pasensya kung mahirap at malayo sa katotohanan yung hinihingi ko para sa sarili ko. Kasama kita sa pagbuo ng maraming pangarap, na patuloy kong susubukan abutin, para naman hindi lang masa yang lahat ng plano natin, magkahiwalay man natin ‘yong tutuparin. Pinipilit ko maging mabuting tao, malayo man sa nakikita mo, pero sinusubukan ko. Salamat sa lahat ng pagmamahal, sakit, saya, luha, at lalo na sa  mga aral. Maraming beses kong naranasang masaktan sa relasyon na meron tayo, pero higit na maraming beses mong pinaramdam sa’kin yung pagmamahal, hindi man sa pamamaraang alam ko, kundi sa mga pamamaraang alam mo. Hindi ko maiwasang matakot sa p’wedeng mangyari sa’kin, sa atin, pero patuloy kong idudulog sa Diyos na ibalik ka sa’kin pag mas mabuting tao na ‘ko, pero kung hindi ka man para sa’kin, papanalangin ko na lang na mapunta ka sa taong kaya kang mahalin sa lahat nang oras. Marami pa ‘kong kailangan patunayan, sa pamilya ko, sa sarili ko, sa’yo, at sana kapag kaya ko nang tumayo sa sarili kong paa, nandun ka, pero kung wala, ibubulong ko na lang sa hangin lahat ng pasasalamat ko sa pagtulong humubog ng taong magiging ako. Salamat sa pagpapahiram ng malaki at masa yang pamilya, masaya ako na naranasan ko yung saya na nararanasan mo tuwing kasama mo sila! Mahal na mahal kita, salamat sa pagiging maunawain, mapagpasensya, mapagpatawad.\n\n`;
+
+                        // single-page: render full text
+                        document.getElementById('letter-text').textContent = fullText;
+
+                        // MUSIC: Use YouTube embed for full-track playback without Spotify login.
+                        const youtubeId = 'e3RkMMNxghs'; // provided by user
+                        const youtubeEl = document.getElementById('youtubePlayer');
+                        const musicPanel = document.getElementById('musicPanel');
+                        const musicToggleTop = document.getElementById('musicToggleTop');
+                        let isYouTubePlaying = false;
+
+                        function setYouTube(id, autoplay = true){
+                            try{
+                                if(!youtubeEl){ console.warn('youtubePlayer element missing'); return }
+                                const autoParam = autoplay ? '?autoplay=1&rel=0&modestbranding=1&playsinline=1' : '?rel=0&modestbranding=1&playsinline=1';
+                                youtubeEl.src = `https://www.youtube.com/embed/${id}${autoParam}`;
+                                musicPanel.style.display = 'block';
+                                musicToggleTop.innerHTML = '&#10074;&#10074;&nbsp;pause while reading for more emotional depth xd';
+                                musicToggleTop.setAttribute('aria-pressed','true');
+                                isYouTubePlaying = true;
+                            }catch(e){
+                                console.error('Error setting YouTube src', e);
+                                alert('Playback failed to start — check console for details.');
+                            }
+                        }
+
+                        function stopYouTube(){
+                            try{
+                                if(!youtubeEl){ console.warn('youtubePlayer element missing'); return }
+                                // use about:blank to avoid setting an empty src
+                                youtubeEl.src = 'about:blank';
+                                musicPanel.style.display = 'none';
+                                musicToggleTop.textContent = '\u25B6\u00A0play while reading for more emotional depth xd';
+                                musicToggleTop.setAttribute('aria-pressed','false');
+                                isYouTubePlaying = false;
+                            }catch(e){
+                                console.error('Error stopping YouTube', e);
+                            }
+                        }
+
+                        // toggle play/pause using a guarded flag (user gesture required for autoplay)
+                        musicToggleTop.addEventListener('click', ()=>{
+                            try{
+                                if(!isYouTubePlaying){ setYouTube(youtubeId, true); }
+                                else { stopYouTube(); }
+                            }catch(e){ console.error('Toggle handler error', e); }
+                        });
+
+
+                        function showLetter(){
+                            document.getElementById('lock-screen').style.display='none';
+                            const letter = document.getElementById('letter-content');
+                            letter.style.display='block';
+                            letter.setAttribute('aria-hidden','false');
+                            // expand card slightly
+                            document.getElementById('main-card').classList.add('open');
+                            // music will start when user presses the top-right button
+                        }
+
+                        window.checkPassword = function(){
+                            const input = (document.getElementById('passwordInput').value || '').trim().toLowerCase();
+                            const err = document.getElementById('errorMessage'); err.textContent='';
+                            if(!input){ err.textContent='Please enter the password.'; return }
+                            if(input === correctPassword){ showLetter(); }
+                            else { err.textContent="That's not it... try again?"; document.getElementById('passwordInput').value=''; document.getElementById('passwordInput').focus(); }
+                        };
+
+                        document.getElementById('passwordInput').addEventListener('keydown', function(e){ if(e.key==='Enter') checkPassword(); });
+                    </script>
+                </body>
+                </html>
